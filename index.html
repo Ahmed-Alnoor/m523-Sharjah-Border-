@@ -19,20 +19,27 @@ button.on,button:active{background:#173848;color:#fff}
 #forks button{background:#00896a;color:#fff}#forks button.pick{background:#f0b31d;color:#1a1a1a}
 .tag{position:fixed;transform:translate(-50%,-100%);background:#00795fe6;color:#fff;font:600 12px inherit;font-family:inherit;padding:6px 10px;border-radius:14px;border:1px solid #ffffffc0;cursor:pointer;white-space:nowrap}
 #hint{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));padding:8px 12px;font-size:12px}
+#zoom{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;padding:4px;gap:2px}
+#zoom button{width:44px;height:44px;padding:0;font-size:22px;line-height:44px}#zoom button+button{border-top:1px solid #0001}
+#card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);width:min(400px,calc(100% - 24px));padding:11px 14px 12px;display:none;box-sizing:border-box}
+#card b{display:block;font-size:15px;margin-right:34px}#card span{display:block;font-size:12px;color:#00765a;margin:3px 0 9px}#card .r{display:flex;gap:7px}#card .r button{flex:1;background:#e6ecef;padding:11px 8px}#card .r #cDrive{background:#00896a;color:#fff}#cX{position:absolute;right:4px;top:2px;font-size:19px;padding:8px 12px}
+button:focus-visible{outline:2px solid #00896a}
+canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 #credit{position:fixed;right:8px;bottom:max(1px,env(safe-area-inset-bottom));font-size:9px;color:#fffc;text-shadow:0 0 3px #000}
 #fade{position:fixed;inset:0;background:#e3b999;opacity:0;pointer-events:none;transition:opacity .45s}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4a3529;background:#d9b9a4;padding:20px;text-align:center}
-@media(max-width:560px){#hint{right:auto;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 58px);font-size:11px}button{padding:10px 10px;font-size:12px}}
+@media(max-width:560px){#credit{font-size:7px;white-space:nowrap;right:auto;left:8px}#hint{right:auto;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 58px);font-size:11px}button{padding:10px 10px;font-size:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <div id="tags"></div><div id="fade"></div>
-<div id="title" class="p"><b>Sharjah Three Bridges</b><span>Completed view · heights estimated</span></div><div id="hint" class="p">Tap any road to drive it</div>
+<div id="title" class="p"><b>Sharjah Three Bridges</b><span>Completed view · heights estimated</span></div><div id="hint" class="p"></div>
+<div id="zoom" class="p"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zTurn" aria-label="Turn the view">↻</button></div>
+<div id="card" class="p"><button id="cX" aria-label="Close">×</button><b id="cName"></b><span id="cTo"></span><div class="r"><button id="cDrive">Drive this road</button><button id="cNear">Look closer</button></div></div>
 <div id="hud" class="p"><div id="lim"></div><div id="road"></div><div id="to"></div><div id="forks"></div></div>
-<div id="bar" class="p"><button id="bOver">Overview</button><button id="bTour">▶ Tour</button><button id="bNames">Names</button><button id="bSpeed" hidden>Speed 1×</button><button id="bStop" hidden>Exit drive</button></div>
+<div id="bar" class="p"><button id="bOver">Overview</button><button id="bTour">▶ Tour</button><button id="bNames">Names</button><button id="bPause" hidden>❚❚ Pause</button><button id="bSpeed" hidden>Speed 1×</button><button id="bStop" hidden>Exit here</button></div>
 <div id="credit">Map imagery: Esri, Maxar, Earthstar Geographics · Road names: © OpenStreetMap contributors</div><div id="msg">Loading the bridges…</div>
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=i=>document.getElementById(i),V3=THREE.Vector3,phone=Math.min(innerWidth,innerHeight)<700;
@@ -190,18 +197,78 @@ function traffic(dt){lanes.clear();for(const v of VEH){const g=v.k+v.j;(lanes.ge
   for(const m of KIND[v.t][D<R||v.len>8?'near':'far']){m.setMatrixAt(m.count,Obj.matrix);if(m.b==='paint')m.setColorAt(m.count,v.c);m.count++}
   const H=v.len>8?2.6:1.1;Obj.position.x+=SX*H*.9;Obj.position.z+=SZ*H*.9;Obj.position.y+=.045;Obj.scale.set(v.len*1.12+H*.5,1,(v.len>8?3.3:2.5)+H*.55);Obj.updateMatrix();bl.setMatrixAt(nb++,Obj.matrix)}
  bl.count=nb;bl.instanceMatrix.needsUpdate=true;for(const g in KIND)for(const f of ['near','far'])for(const m of KIND[g][f]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
-/* ---------- views */
-const ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=22;ctl.maxDistance=900;ctl.maxPolarAngle=1.5;ctl.screenSpacePanning=false;
-const PV=(px,py,h)=>new V3(mx(px),h,mz(py));
-const HOME=()=>{const tall=cam.aspect<1;ctl.target.copy(tall?PV(1880,980,4):PV(1800,935,16));cam.position.copy(tall?PV(2560,1560,165):PV(2385,1400,84))};
-function lock(){const t=ctl.target,x=Math.max(-640,Math.min(640,t.x)),z=Math.max(-330,Math.min(330,t.z)),y=Math.max(0,Math.min(20,t.y));cam.position.x+=x-t.x;cam.position.z+=z-t.z;cam.position.y+=y-t.y;t.set(x,y,z);if(cam.position.y<2)cam.position.y=2}
+/* ---------- free view, like a map: the place under the finger or the mouse stays there.
+   one finger or left button: move; wheel or two fingers: nearer and farther at that place; right button, Shift or two fingers: turn and tilt */
+const PV=(px,py,h)=>new V3(mx(px),h,mz(py)),el=ren.domElement,UPY=new V3(0,1,0);
+const view={p:new V3,yaw:0,pitch:-.5},Q=new THREE.Quaternion,EU=new THREE.Euler(0,0,0,'YXZ');let fly=null;const vel=new V3;
+const quat=(yaw,pitch)=>new THREE.Quaternion().setFromEuler(EU.set(pitch,yaw,0,'YXZ'));
+const poseOf=(from,to)=>{const d=to.clone().sub(from).normalize();return{p:from.clone(),yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(Math.max(-1,Math.min(1,d.y)))}};
+const LOW=2.4,HIGH=1000,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fix(){view.p.x=clampN(view.p.x,-1750,1750);view.p.z=clampN(view.p.z,-1250,1250);view.p.y=clampN(view.p.y,LOW,HIGH);view.pitch=clampN(view.pitch,-1.54,.35)}
+const cur={p:new V3,yaw:0,pitch:0};
+function setPose(o,now){view.p.copy(o.p);view.yaw=o.yaw;view.pitch=o.pitch;vel.set(0,0,0);fly=null;fix();if(now){cur.p.copy(view.p);cur.yaw=view.yaw;cur.pitch=view.pitch;cam.position.copy(cur.p);cam.quaternion.copy(quat(cur.yaw,cur.pitch))}}
+const fromCam=()=>{const d=new V3;cam.getWorldDirection(d);setPose(poseOf(cam.position,cam.position.clone().add(d)),true)};
+function flyTo(o,sec=1.1,fov=46){vel.set(0,0,0);let dy=(o.yaw-view.yaw)%(2*Math.PI);if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;fly={t:0,sec,a:{p:view.p.clone(),yaw:view.yaw,pitch:view.pitch},b:{p:o.p.clone(),yaw:view.yaw+dy,pitch:o.pitch},f0:cam.fov,f1:fov}}
+const homePose=()=>cam.aspect<1?poseOf(PV(2560,1560,165),PV(1880,980,4)):poseOf(PV(2385,1400,84),PV(1800,935,16));
+const HOME=now=>now?setPose(homePose(),true):flyTo(homePose(),1.3);
+function freeCam(dt){if(fly){fly.t+=dt/fly.sec;const t=Math.min(1,fly.t),k=t*t*(3-2*t),{a,b}=fly;view.p.lerpVectors(a.p,b.p,k);view.yaw=a.yaw+(b.yaw-a.yaw)*k;view.pitch=a.pitch+(b.pitch-a.pitch)*k;cam.fov=fly.f0+(fly.f1-fly.f0)*k;cam.updateProjectionMatrix();cur.p.copy(view.p);cur.yaw=view.yaw;cur.pitch=view.pitch;if(t>=1)fly=null}
+ else{if(!ptr.size&&vel.lengthSq()>.01){view.p.addScaledVector(vel,dt);vel.multiplyScalar(Math.exp(-dt*5))}keys(dt);fix();const k=1-Math.exp(-dt*22);cur.p.lerp(view.p,k);cur.yaw+=(view.yaw-cur.yaw)*k;cur.pitch+=(view.pitch-cur.pitch)*k}
+ cam.position.copy(cur.p);cam.quaternion.copy(quat(cur.yaw,cur.pitch))}
+/* what is under this point of the screen, seen from where the view is going */
+const rayG=new THREE.Raycaster,solidO=[],gcam=cam.clone();
+function rayAt(x,y){gcam.fov=cam.fov;gcam.aspect=cam.aspect;gcam.near=cam.near;gcam.position.copy(view.p);gcam.quaternion.copy(quat(view.yaw,view.pitch));gcam.updateMatrixWorld(true);gcam.updateProjectionMatrix();rayG.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},gcam);return rayG.ray}
+function placeAt(x,y){const r=rayAt(x,y),h=rayG.intersectObjects(solidO,false)[0];const g=r.direction.y<-.002?-r.origin.y/r.direction.y:1e9,far=Math.max(140,Math.min(1600,view.p.y*9));let d=Math.min(h?h.distance:1e9,g);if(d>far)d=far;return r.at(d,new V3)}
+function zoomAt(P,f){const r=view.p.clone().sub(P),d=r.length();f=clampN(f,5/Math.max(d,.01),1.3e3/Math.max(d,1));if(d<5&&f<1)return;const q=P.clone().addScaledVector(r,f);if(q.y>HIGH||q.y<LOW&&f>1)return;if(q.y<LOW)q.y=LOW;view.p.copy(q)}
+function turnAt(P,dyaw,dpitch){const v=P.clone().sub(view.p).applyQuaternion(quat(view.yaw,view.pitch).invert()),y=view.yaw+dyaw,p=clampN(view.pitch+dpitch,-1.54,.35),n=P.clone().sub(v.applyQuaternion(quat(y,p)));if(n.y<LOW){view.yaw=y;const w=P.clone().sub(view.p).applyAxisAngle(UPY,dyaw);view.p.set(P.x-w.x,view.p.y,P.z-w.z);return}view.p.copy(n);view.yaw=y;view.pitch=p}
+/* move so that the place that was at a is now at b */
+function moveBy(ax,ay,bx,by,P){const o0=view.p.clone(),pl=(x,y)=>{const r=rayAt(x,y),t=(P.y-r.origin.y)/r.direction.y;return t>0?r.at(t,new V3):null};const D=o0.distanceTo(P),lim=Math.max(70,Math.abs(view.p.y-P.y)*7);const A=pl(ax,ay),B=pl(bx,by);
+ if(A&&B&&A.distanceTo(o0)<lim*1.6&&B.distanceTo(o0)<lim*1.6){view.p.x+=A.x-B.x;view.p.z+=A.z-B.z}
+ else{const s=2*Math.tan(cam.fov*Math.PI/360)*Math.min(D,lim)/innerHeight,dx=(bx-ax)*s,dy=(by-ay)*s*2,c=Math.cos(view.yaw),n=Math.sin(view.yaw);view.p.x+=-dx*c-dy*n;view.p.z+=dx*n-dy*c}}
+/* fingers and mouse */
+const ptr=new Map();let G=null,moved=0,tapT=0,lastTap=null,wheelP=null,wheelT=0;const look={yaw:0,pitch:0,t:0};
+const two=()=>{const [a,b]=[...ptr.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(12,Math.hypot(a.x-b.x,a.y-b.y)),a:Math.atan2(b.y-a.y,b.x-a.x),y1:a.y,y2:b.y}};
+el.className='grab';el.addEventListener('contextmenu',e=>e.preventDefault());
+el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}if(!ptr.size){moved=0;tapT=performance.now()}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(tour&&!drive){fromCam();endTour()}if(drive){G={m:'look',g:ptr.size>1?two():null};return}
+ fly=null;vel.set(0,0,0);el.className='grabbing';
+ if(ptr.size===2){const g=two();G={m:'two',P:placeAt(g.x,g.y),g,s:g};moved=99}
+ else if(ptr.size===1)G=e.button===2||e.button===1||e.shiftKey||e.ctrlKey?{m:'turn',P:placeAt(innerWidth/2,innerHeight/2)}:{m:'move',P:placeAt(e.clientX,e.clientY),t:performance.now()}});
+el.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o||!G)return;const x0=o.x,y0=o.y,dx=e.clientX-x0,dy=e.clientY-y0;const was=ptr.size===2?two():null;o.x=e.clientX;o.y=e.clientY;moved+=Math.hypot(dx,dy);
+ if(drive){if(ptr.size===2){const g=two();cam.fov=clampN(cam.fov*was.d/g.d,18,75);cam.updateProjectionMatrix()}else{const k=.0052*cam.fov/62;look.yaw=clampN(look.yaw+dx*k,-Math.PI,Math.PI);look.pitch=clampN(look.pitch+dy*k,-.9,.7)}look.t=performance.now();return}
+ if(moved<6&&ptr.size===1)return;hintDone();
+ if(G.m==='move'){const b=view.p.clone();moveBy(x0,y0,o.x,o.y,G.P);fix();const n=performance.now(),dt=Math.max(.008,(n-G.t)/1000);G.t=n;vel.lerp(view.p.clone().sub(b).divideScalar(dt),.35)}
+ else if(G.m==='turn')turnAt(G.P,-dx*.0055,-dy*.0042);
+ else if(G.m==='two'){const g=two(),s=G.s;if(!G.k){const a=g.y1-s.y1,b=g.y2-s.y2,pin=Math.abs(g.d-s.d),tw=Math.abs(Math.atan2(Math.sin(g.a-s.a),Math.cos(g.a-s.a)))*g.d*.5;if(a*b>0&&Math.min(Math.abs(a),Math.abs(b))>9&&pin<Math.min(Math.abs(a),Math.abs(b))*.8&&Math.abs(g.x-s.x)<Math.abs(g.y-s.y))G.k='tilt';else if(pin>9||tw>9||Math.abs(g.x-s.x)>14)G.k='pinch';else{G.g=g;return}G.g=g;return}
+  if(G.k==='tilt')turnAt(G.P,0,-(g.y-G.g.y)*.0048);
+  else{zoomAt(G.P,G.g.d/g.d);turnAt(G.P,Math.atan2(Math.sin(g.a-G.g.a),Math.cos(g.a-G.g.a)),0);moveBy(G.g.x,G.g.y,g.x,g.y,G.P)}fix();G.g=g}});
+function up(e){if(!ptr.delete(e.pointerId))return;const n=performance.now();if(ptr.size===1&&!drive){const o=[...ptr.values()][0];G={m:'move',P:placeAt(o.x,o.y),t:n};vel.set(0,0,0);return}if(ptr.size)return;el.className='grab';
+ const g=G;G=null;if(g&&g.m==='move'&&n-g.t>90)vel.set(0,0,0);if(vel.length()>900)vel.setLength(900);
+ if(e.type!=='pointerup'||moved>=8||n-tapT>450||drive||e.button===2)return;
+ if(lastTap&&n-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<34){lastTap=null;hideCard();nearer(placeAt(e.clientX,e.clientY));return}lastTap={t:n,x:e.clientX,y:e.clientY};pickAt(e.clientX,e.clientY)}
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+el.addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode===1?33:e.deltaMode===2?400:1,k=Math.exp(clampN(e.deltaY*u,-240,240)*(e.ctrlKey?.008:.0017));if(drive){cam.fov=clampN(cam.fov*k,18,75);cam.updateProjectionMatrix();return}if(tour){fromCam();endTour()}
+ const n=performance.now();fly=null;vel.set(0,0,0);if(!wheelP||n-wheelT>260||Math.hypot(e.clientX-wheelP.x,e.clientY-wheelP.y)>6)wheelP={x:e.clientX,y:e.clientY,P:placeAt(e.clientX,e.clientY)};wheelT=n;zoomAt(wheelP.P,k);fix();hintDone()},{passive:false});
+function nearer(P,h){const d=view.p.distanceTo(P),r=h||Math.max(18,d*.42),b=view.p.clone().sub(P).normalize();if(b.y<.32){b.y=.32;b.normalize()}flyTo(poseOf(P.clone().addScaledVector(b,r),P),.8)}
+const keyD=new Set();function keys(dt){if(!keyD.size)return;const h=Math.max(12,view.p.y)*1.1*dt,c=Math.cos(view.yaw),n=Math.sin(view.yaw),go=(f,r)=>{view.p.x+=(-n*f+c*r)*h;view.p.z+=(-c*f-n*r)*h};if(keyD.has('arrowup')||keyD.has('w'))go(1,0);if(keyD.has('arrowdown')||keyD.has('s'))go(-1,0);if(keyD.has('arrowleft')||keyD.has('a'))go(0,-1);if(keyD.has('arrowright')||keyD.has('d'))go(0,1);
+ const P=()=>placeAt(innerWidth/2,innerHeight/2);if(keyD.has('+')||keyD.has('='))zoomAt(P(),Math.exp(-dt*1.6));if(keyD.has('-'))zoomAt(P(),Math.exp(dt*1.6));if(keyD.has('q'))turnAt(P(),-dt*1.1,0);if(keyD.has('e'))turnAt(P(),dt*1.1,0)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '&&(drive||tour)){e.preventDefault();$('bPause').click();return}if(k==='escape'){if(drive||tour)$('bStop').click();else hideCard();return}if(!drive&&!tour&&!e.metaKey&&!e.ctrlKey){keyD.add(k);if(k.startsWith('arrow'))e.preventDefault()}});addEventListener('keyup',e=>keyD.delete(e.key.toLowerCase()));addEventListener('blur',()=>keyD.clear());
+const centre=()=>placeAt(innerWidth/2,innerHeight*.5),btnZoom=f=>{if(drive){cam.fov=clampN(cam.fov*f,18,75);cam.updateProjectionMatrix();return}const P=centre(),keep={p:view.p.clone(),yaw:view.yaw,pitch:view.pitch};zoomAt(P,f);fix();const to={p:view.p.clone(),yaw:view.yaw,pitch:view.pitch};Object.assign(view,{yaw:keep.yaw,pitch:keep.pitch});view.p.copy(keep.p);flyTo(to,.35);hintDone()};
+$('zIn').onclick=()=>btnZoom(.6);$('zOut').onclick=()=>btnZoom(1/.6);
+$('zTurn').onclick=()=>{const P=centre(),k={p:view.p.clone(),yaw:view.yaw,pitch:view.pitch};turnAt(P,Math.PI/4,0);fix();const to={p:view.p.clone(),yaw:view.yaw,pitch:view.pitch};view.p.copy(k.p);view.yaw=k.yaw;view.pitch=k.pitch;flyTo(to,.6)};
+/* first help, gone after the first moves */
+const touch=matchMedia('(pointer:coarse)').matches;$('hint').textContent=touch?'One finger moves · pinch zooms · two fingers turn · tap a road':'Drag to move · wheel zooms where you point · right-drag turns · click a road';let hintN=0;
+function hintDone(){if(++hintN===60)$('hint').style.display='none'}
 /* ---------- driving */
-let drive=null,tour=null,speed=1,names=false,orbitT=0;const camPos=new V3,camLook=new V3;let fresh=true;
+let drive=null,tour=null,paused=false,speed=1,names=false,orbitT=0;const camPos=new V3,camLook=new V3;let fresh=true;
 const fade=fn=>{$('fade').style.opacity=1;setTimeout(()=>{fn();fresh=true;$('fade').style.opacity=0},480)};
 const jOf=r=>Math.floor((r.lanes-1)/2);
 function setRoad(k,s){const j=net[k].child?0:0;const v={k:drive.k,s:drive.s,j:drive.j,o:drive.o};goTo(v,k,s,j);Object.assign(drive,{k,s,j:v.j,o:v.o,choice:null,passed:new Set(),hold:0});hud()}
-function start(k,s){drive={k,s,passed:new Set(),choice:null,j:jOf(net[k]),o:0,v:17,hold:0};fresh=true;ctl.enabled=false;cam.fov=62;cam.updateProjectionMatrix();$('hud').style.display='block';$('bStop').hidden=$('bSpeed').hidden=false;$('hint').style.display='none';hud()}
-function stop(){tour=null;$('bTour').classList.remove('on');if(!drive)return;drive=null;ctl.enabled=true;cam.fov=46;cam.updateProjectionMatrix();$('hud').style.display='none';$('bStop').hidden=$('bSpeed').hidden=true;$('hint').style.display='';HOME()}
+function bars(){const d=!!drive,t=!!tour;$('bOver').hidden=$('bNames').hidden=d||t;$('bTour').hidden=d||t;$('bPause').hidden=!(d||t);$('bSpeed').hidden=!d;$('bStop').hidden=!(d||t);$('hud').style.display=d?'block':'none';$('zoom').style.display=t&&!d?'none':'';$('zTurn').hidden=d;$('hint').style.display=d||t||hintN>=60?'none':'';if(d||t)hideCard()}
+function pause(v){paused=v;$('bPause').textContent=v?'▶ Resume':'❚❚ Pause';$('bPause').classList.toggle('on',v)}
+function start(k,s){drive={k,s,passed:new Set(),choice:null,j:jOf(net[k]),o:0,v:17,hold:0};fresh=true;fly=null;look.yaw=look.pitch=0;pause(false);cam.fov=62;cam.updateProjectionMatrix();bars();hud()}
+function endTour(){tour=null;pause(false);bars()}
+/* leaving the road: the view goes up right here, over the same place, looking the same way */
+function stop(){const was=drive;tour=null;drive=null;pause(false);keyD.clear();if(was){const a=at(was.k,was.s,laneD(net[was.k],at(was.k,was.s).w,was.j)+was.o);fromCam();flyTo(poseOf(a.pos.clone().addScaledVector(a.dir,-34).add(new V3(0,24,0)),a.pos.clone().addScaledVector(a.dir,16)),1.2)}bars()}
 function nextFork(){return net[drive.k].forks.filter(f=>f.s>drive.s-2&&!drive.passed.has(f.to)).sort((a,b)=>a.s-b.s)[0]}
 let shown='';
 function hud(){if(!drive){shown='';return}const r=net[drive.k],f=nextFork(),near=f&&f.s-drive.s<230,nm=nameAt(drive.k,drive.s),lm=limAt(drive.k,drive.s),key=nm.name+lm+(near?f.to:'')+drive.choice;if(key===shown)return;shown=key;
@@ -215,37 +282,44 @@ function step(dt){if(!drive)return;const r=net[drive.k],before=drive.s;drive.hol
  if(!r.end&&drive.s>=r.len-(r.len>1100?160:12)&&!drive.busy){drive.busy=true;fade(()=>{if(!drive)return;if(tour)nextLeg();else{const k=r.back||'RW',c=tour;drive={k,s:net[k].a+120,passed:new Set(),choice:null,j:jOf(net[k]),o:0,v:17,hold:0};hud()}})}
  hud()}
 function driveCam(dt){const r=net[drive.k],here=at(drive.k,drive.s),d=laneD(r,here.w,drive.j)+drive.o,p=at(drive.k,drive.s,d).pos,ah=26;let q=at(drive.k,drive.s+ah,d*.96).pos;
- if(r.end&&drive.s+ah>r.leave)q=at(r.end,r.ends+(drive.s+ah-r.leave),laneD(net[r.end],net[r.end].wf,0)).pos;p.y+=2.9;q.y+=1.9;const a=fresh?1:1-Math.exp(-dt*7);camPos.lerp(p,a);camLook.lerp(q,a);fresh=false;cam.position.copy(camPos);cam.lookAt(camLook)}
+ if(r.end&&drive.s+ah>r.leave)q=at(r.end,r.ends+(drive.s+ah-r.leave),laneD(net[r.end],net[r.end].wf,0)).pos;p.y+=2.9;q.y+=1.9;const a=fresh?1:1-Math.exp(-dt*7);camPos.lerp(p,a);camLook.lerp(q,a);fresh=false;cam.position.copy(camPos);cam.lookAt(camLook);
+ if(!paused&&!ptr.size&&performance.now()-look.t>1600){const e=Math.exp(-dt*2.4);look.yaw*=e;look.pitch*=e}
+ if(Math.abs(look.yaw)+Math.abs(look.pitch)>.002){const d=new V3;cam.getWorldDirection(d);const o=poseOf(camPos,camPos.clone().add(d));cam.quaternion.copy(quat(o.yaw+look.yaw,clampN(o.pitch+look.pitch,-1.2,1.1)))}}
 /* tour: an endless loop from the air and on the roads */
 const LEGS=[{air:[1800,940,300,95,.75]},{k:'RW',at:[3250,1690],pick:'KW',len:46},{air:[1960,950,190,85,2.2]},{k:'CN',at:[1430,1370],pick:'LOOP',len:34},{air:[1330,700,250,90,.4]},{k:'CS',at:[2010,640],pick:'SV',then:'UNDER',len:36},{air:[1800,1000,420,170,1.2]},{k:'KE',at:[700,190],pick:'',len:44},{k:'CN',at:[1430,1370],pick:'REXIT',len:32}];
 let leg=0,legT=0;
 function nextLeg(){leg=(leg+1)%LEGS.length;playLeg()}
-function playLeg(){const L=LEGS[leg];legT=0;if(L.air){if(drive){drive=null;cam.fov=46;cam.updateProjectionMatrix();$('hud').style.display='none'}$('bStop').hidden=false;ctl.enabled=false;orbitT=0}
+function playLeg(){const L=LEGS[leg];legT=0;if(L.air){if(drive){drive=null;cam.fov=46;cam.updateProjectionMatrix()}orbitT=0}
  else{const x=mx(L.at[0]),y=-mz(L.at[1]),r=net[L.k];let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(L.k,s)}
- tour={pick:L.pick}}
+ tour={pick:L.pick};bars()}
 function airCam(dt){const [px,py,rad,h,a0]=LEGS[leg].air;orbitT+=dt;const c=PV(px,py,4),a=a0+orbitT*.05,k=cam.aspect<1?1.35:1;camPos.set(c.x+Math.cos(a)*rad*k,h*k,c.z+Math.sin(a)*rad*k);cam.position.copy(camPos);cam.lookAt(c);
  if(orbitT>10&&$('fade').style.opacity!=='1'){const me=leg;orbitT=-99;fade(()=>{if(tour&&leg===me)nextLeg()})}}
-$('bStop').onclick=$('bOver').onclick=()=>{stop();$('bStop').hidden=true;ctl.enabled=true;HOME()};
-$('bTour').onclick=()=>{if(tour){$('bOver').onclick();return}$('bTour').classList.add('on');leg=0;tour={};playLeg()};
+$('bOver').onclick=()=>{hideCard();HOME()};$('bPause').onclick=()=>pause(!paused);
+$('bStop').onclick=()=>{if(drive)stop();else if(tour){fromCam();endTour()}};
+$('bTour').onclick=()=>{leg=0;tour={};pause(false);playLeg()};
 $('bNames').onclick=()=>{names=!names;$('bNames').classList.toggle('on',names)};
 $('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('bSpeed').textContent='Speed '+speed+'×'};
 const TAGS=[['KW',[2320,1240],'Bridge to Al Khan'],['KE',[2440,1410],'Bridge to Ring Road'],['LOOP',[2050,870],'Loop to Al Khan'],['REXIT',[2098,960],'To Al Nahda'],['KW',[900,355],'To Al Khan'],['RW',[3100,1620],'Ring Road · Al Nahda'],['RE',[1000,745],'Ring Road · to E311'],['CN',[2250,370],'Third Industrial St'],['UNDER',[1286,732],'Underpass'],['SV',[1640,845],'Service road'],['NEXIT',[2110,900],'Slip road to Third Industrial St'],['SW',[1550,885],'To Beirut St'],['CS',[1250,1440],'Beirut St'],['SVS',[1200,672],'Al Khan to Al Nahda']].map(([k,[a,b],label])=>{const r=net[k],x=mx(a),y=-mz(b);let i=0,m=1e9;r.p.forEach((p,j)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;i=j}});
- const el=document.createElement('div');el.className='tag';el.textContent=label;el.onclick=()=>{tour=null;$('bTour').classList.remove('on');start(k,Math.max(r.a,r.s[i]-50))};$('tags').appendChild(el);return{el,v:new V3(r.p[i][0],r.p[i][2]+7,-r.p[i][1])}});
+ const el=document.createElement('div');el.className='tag';el.textContent=label;el.onclick=()=>{showCard(k,Math.max(r.a,r.s[i]-50),new V3(r.p[i][0],r.p[i][2],-r.p[i][1]))};$('tags').appendChild(el);return{el,v:new V3(r.p[i][0],r.p[i][2]+7,-r.p[i][1])}});
 function tags(){const v=new V3,used=[];for(const t of TAGS){v.copy(t.v).project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight,on=names&&!drive&&!tour&&v.z<1&&x>30&&x<innerWidth-30&&y>70&&y<innerHeight-70&&!used.some(([a,b])=>Math.abs(a-x)<150&&Math.abs(b-y)<30);if(on)used.push([x,y]);t.el.style.display=on?'':'none';if(on){t.el.style.left=x+'px';t.el.style.top=(y-10)+'px'}}}
-/* tap a road */
-const ray=new THREE.Raycaster,down={x:0,y:0,t:0};let fingers=0;
-ren.domElement.addEventListener('pointerdown',e=>{fingers++;down.x=e.clientX;down.y=e.clientY;down.t=performance.now();if(tour&&!drive){tour=null;$('bTour').classList.remove('on');ctl.enabled=true;$('bStop').hidden=true;ctl.target.copy(PV(1800,940,4))}else if(tour){tour=null;$('bTour').classList.remove('on')}});
-addEventListener('pointercancel',()=>fingers=0);
-addEventListener('pointerup',e=>{const n=fingers;fingers=Math.max(0,fingers-1);if(e.target!==ren.domElement||n>1||drive||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8||performance.now()-down.t>500)return;tapAt(e.clientX,e.clientY)});
-function tapAt(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const hit=ray.intersectObjects(pickable,false)[0];if(!hit)return null;const f=roadAt(hit.point);if(f)start(...f);return f}
+/* tap a road: a card asks first; only its button starts the drive */
+const ray=new THREE.Raycaster;let card=null;
+const pin=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00c08f,transparent:true,opacity:.95,depthTest:false,fog:false}));pin.renderOrder=9;pin.visible=false;sc.add(pin);
+function showCard(k,s,P){card={k,s,P};const n=nameAt(k,s);$('cName').textContent=n.name;$('cTo').textContent='Leads to: '+n.to;$('card').style.display='block';pin.position.copy(P).y+=.25;pin.visible=true}
+function hideCard(){card=null;$('card').style.display='none';pin.visible=false}
+$('cX').onclick=hideCard;$('cDrive').onclick=()=>{const c=card;hideCard();if(c)start(c.k,c.s)};$('cNear').onclick=()=>{if(card)nearer(card.P,Math.max(20,Math.min(55,view.p.distanceTo(card.P)*.4)))};
+function findRoad(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const hit=ray.intersectObjects(pickable,false)[0];if(!hit)return null;const f=roadAt(hit.point);return f&&[...f,hit.point]}
+function pickAt(x,y){const f=findRoad(x,y);if(f)showCard(...f);else hideCard();return f}
+function tapAt(x,y){const f=findRoad(x,y);if(f)start(f[0],f[1]);return f}
 function roadAt(P){let best=null,bd=1e9;for(const [k,r] of Object.entries(net))r.p.forEach((p,i)=>{if(Math.abs(p[2]-P.y)>1.5)return;const d=Math.hypot(p[0]-P.x,-p[1]-P.z)-p[3]/2;if(d<2.5&&d<bd){bd=d;best=[k,Math.max(r.a,Math.min(r.s[i],r.b-30))]}});return best}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
-HOME();ctl.update();ren.shadowMap.needsUpdate=true;let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(drive){step(dt);if(drive)driveCam(dt);if(tour&&drive&&(legT+=dt)>LEGS[leg].len&&!drive.busy){drive.busy=true;const me=leg;fade(()=>{if(tour&&leg===me)nextLeg()})}if(tour&&drive&&LEGS[leg].then&&drive.k===LEGS[leg].pick)tour.pick=LEGS[leg].then}
- else if(tour&&LEGS[leg].air)airCam(dt);else{ctl.update();lock()}
- flashP.material.opacity=.25+.75*Math.pow(.5+.5*Math.sin(now/480),2);traffic(dt);tags();{const want=drive?.7:Math.max(.8,Math.min(14,cam.position.y*.09));if(Math.abs(want-cam.near)>cam.near*.08){cam.near=want;cam.updateProjectionMatrix()}}ren.render(sc,cam);if(!window.manual)requestAnimationFrame(frame)}
+sc.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&(pickable.includes(o)||[MAT.wall,MAT.pier,bmat.low,bmat.tall,bmat.r0,bmat.r1].includes(o.material)))solidO.push(o)});
+HOME(true);bars();ren.shadowMap.needsUpdate=true;let last=performance.now();
+function frame(now){const rdt=Math.min(.2,(now-last)/1000),dt=Math.min(.05,rdt);last=now;
+ if(drive){if(!paused)step(dt);if(drive)driveCam(dt);if(tour&&drive&&!paused&&(legT+=dt)>LEGS[leg].len&&!drive.busy){drive.busy=true;const me=leg;fade(()=>{if(tour&&leg===me)nextLeg()})}if(tour&&drive&&LEGS[leg].then&&drive.k===LEGS[leg].pick)tour.pick=LEGS[leg].then}
+ else if(tour&&LEGS[leg].air)airCam(paused?0:dt);else{freeCam(rdt);if(pin.visible)pin.scale.setScalar(Math.max(1,cam.position.distanceTo(pin.position)/70))}
+ flashP.material.opacity=.25+.75*Math.pow(.5+.5*Math.sin(now/480),2);traffic(paused?0:dt);tags();{const want=drive?.7:Math.max(.8,Math.min(14,cam.position.y*.09));if(Math.abs(want-cam.near)>cam.near*.08){cam.near=want;cam.updateProjectionMatrix()}}ren.render(sc,cam);if(!window.manual)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);$('msg').remove();
-window.api={cam,ctl,net,start,stop,VEH,THREE,sc,sun,ren,tapAt,at,info:()=>({calls:ren.info.render.calls,tri:ren.info.render.triangles,veh:VEH.length}),view(px,py,h,tx,ty,th){stop();tour=null;cam.position.copy(PV(px,py,h));ctl.target.copy(PV(tx,ty,th));cam.lookAt(ctl.target)},jump(k,px,py,c){const r=net[k],x=mx(px),y=-mz(py);let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(k,s);if(c)drive.choice=c;return s},run(sec){for(let i=0;i<sec*20;i++){step(.05);if(drive)driveCam(.05);traffic(.05)}return drive&&{k:drive.k,s:drive.s|0}},state:()=>drive&&{k:drive.k,s:drive.s|0}};
+window.api={cam,eye:view,ptr,placeAt,pause,isPaused:()=>paused,card:()=>card&&card.k,net,start,stop,VEH,THREE,sc,sun,ren,tapAt,at,info:()=>({calls:ren.info.render.calls,tri:ren.info.render.triangles,veh:VEH.length}),view(px,py,h,tx,ty,th){drive=null;tour=null;pause(false);cam.fov=46;cam.updateProjectionMatrix();setPose(poseOf(PV(px,py,h),PV(tx,ty,th)),true);bars()},jump(k,px,py,c){const r=net[k],x=mx(px),y=-mz(py);let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(k,s);if(c)drive.choice=c;return s},run(sec){for(let i=0;i<sec*20;i++){step(.05);if(drive)driveCam(.05);traffic(.05)}return drive&&{k:drive.k,s:drive.s|0}},state:()=>drive&&{k:drive.k,s:drive.s|0}};
 }catch(e){$('msg')?($('msg').textContent='Could not load the 3D view: '+e.message):0;console.error(e)}
 </script></body></html>
