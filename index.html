@@ -23,6 +23,7 @@ button.on,button:active{background:#173848;color:#fff}
 #zoom button{width:44px;height:44px;padding:0;font-size:22px;line-height:44px}#zoom button+button{border-top:1px solid #0001}
 #card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);width:min(400px,calc(100% - 24px));padding:11px 14px 12px;display:none;box-sizing:border-box}
 #card b{display:block;font-size:15px;margin-right:34px}#card span{display:block;font-size:12px;color:#00765a;margin:3px 0 9px}#card .r{display:flex;gap:7px}#card .r button{flex:1;background:#e6ecef;padding:11px 8px}#card .r #cDrive{background:#00896a;color:#fff}#cX{position:absolute;right:4px;top:2px;font-size:19px;padding:8px 12px}
+#zSnd svg{display:block;margin:auto}#zSnd .soff,#zSnd.on .son{display:inline}#zSnd .son,#zSnd.on .soff{display:none}#zSnd.on{background:none;color:inherit}
 button:focus-visible{outline:2px solid #00896a}
 canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 #credit{position:fixed;right:8px;bottom:max(1px,env(safe-area-inset-bottom));font-size:9px;color:#fffc;text-shadow:0 0 3px #000}
@@ -33,7 +34,7 @@ canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <div id="tags"></div><div id="fade"></div>
 <div id="title" class="p"><b>Sharjah Three Bridges</b><span>Completed view · heights estimated</span></div><div id="hint" class="p"></div>
-<div id="zoom" class="p"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zTurn" aria-label="Turn the view">↻</button></div>
+<div id="zoom" class="p"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zTurn" aria-label="Turn the view">↻</button><button id="zSnd" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="soff" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <div id="card" class="p"><button id="cX" aria-label="Close">×</button><b id="cName"></b><span id="cTo"></span><div class="r"><button id="cDrive">Drive this road</button><button id="cNear">Look closer</button></div></div>
 <div id="hud" class="p"><div id="lim"></div><div id="road"></div><div id="to"></div><div id="forks"></div></div>
 <div id="bar" class="p"><button id="bOver">Overview</button><button id="bTour">▶ Tour</button><button id="bNames">Names</button><button id="bPause" hidden>❚❚ Pause</button><button id="bSpeed" hidden>Speed 1×</button><button id="bStop" hidden>Exit here</button></div>
@@ -95,7 +96,7 @@ function boxUV(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.posi
  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();return g}
 /* ---------- load */
 const tl=new THREE.TextureLoader(),load=(u)=>tl.loadAsync(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=phone?4:12;return t}),q=phone?'s':'';
-THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798612262');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798612262').then(r=>r.json());
+THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798613494');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798613494').then(r=>r.json());
 const [N,city,gltf,carG,g0,g1,g2,gm,gc]=await Promise.all([js('net.json'),js('city.json'),gl.loadAsync('model.glb'),gl.loadAsync('cars.glb'),load('g0'+q+'.webp'),load('g1'+q+'.webp'),load('g2.webp'),load('gm.webp'),load('gc'+q+'.webp')]);
 const net=N.roads;
 /* ---------- the real map as ground: three pictures, sharp inside, coarser far away, never on top of each other */
@@ -322,4 +323,21 @@ function frame(now){const rdt=Math.min(.2,(now-last)/1000),dt=Math.min(.05,rdt);
 requestAnimationFrame(frame);$('msg').remove();
 window.api={cam,eye:view,ptr,placeAt,pause,isPaused:()=>paused,card:()=>card&&card.k,net,start,stop,VEH,THREE,sc,sun,ren,tapAt,at,info:()=>({calls:ren.info.render.calls,tri:ren.info.render.triangles,veh:VEH.length}),view(px,py,h,tx,ty,th){drive=null;tour=null;pause(false);cam.fov=46;cam.updateProjectionMatrix();setPose(poseOf(PV(px,py,h),PV(tx,ty,th)),true);bars()},jump(k,px,py,c){const r=net[k],x=mx(px),y=-mz(py);let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(k,s);if(c)drive.choice=c;return s},run(sec){for(let i=0;i<sec*20;i++){step(.05);if(drive)driveCam(.05);traffic(.05)}return drive&&{k:drive.k,s:drive.s|0}},state:()=>drive&&{k:drive.k,s:drive.s|0}};
 }catch(e){$('msg')?($('msg').textContent='Could not load the 3D view: '+e.message):0;console.error(e)}
+</script><script>
+/* city sound: three loops of 15, 28 and 55 seconds. Starts by itself where the browser allows it, otherwise with the first touch, click or key. Nearer to the road is louder. */
+(()=>{const AC=window.AudioContext||window.webkitAudioContext,b=document.getElementById('zSnd');if(!AC){b.hidden=true;return}
+const L=[['snd_road.mp3',.95,.22,0],['snd_city.mp3',.60,.42,-.25],['snd_far.mp3',.75,.75,.25]];let ac,master,want=true,loaded=null;const G=[];
+try{want=localStorage.getItem('snd')!=='0'}catch(e){}
+const show=()=>{const on=want&&ac&&ac.state==='running';b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.setAttribute('aria-label',on?'Turn the sound off':'Turn the sound on')};
+function load(){return loaded||(loaded=Promise.all(L.map(async([f,near,far,pan],i)=>{const a=await (await fetch(f)).arrayBuffer(),d=await new Promise((y,n)=>ac.decodeAudioData(a,y,n)),s=ac.createBufferSource(),g=ac.createGain();
+ /* each file is its loop plus one second, so the seam lies inside it */
+ const len=[15,28,55][i];s.buffer=d;s.loop=true;s.loopStart=.4;s.loopEnd=.4+len;g.gain.value=near;s.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(master)}else g.connect(master);s.start(0,.4+Math.random()*(len-1));G[i]=g})).catch(e=>{loaded=null;console.warn('sound',e)}))}
+function make(){if(ac)return;ac=new AC();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);ac.onstatechange=show;load()}
+function play(){if(!want||document.hidden)return;make();const go=()=>{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.8,ac.currentTime,.9);load();show()};if(ac.state==='running')go();else{const r=ac.resume();r&&r.then(go).catch(()=>{})}}
+b.onclick=()=>{const on=want&&ac&&ac.state==='running';want=!on;try{localStorage.setItem('snd',want?'1':'0')}catch(e){}if(want)play();else if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{if(!want)ac.suspend().then(show)},500);b.classList.remove('on')}};
+for(const e of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,v=>{if(v.target.closest&&v.target.closest('#zSnd'))return;if(want&&!(ac&&ac.state==='running'))play()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else play()});
+setInterval(()=>{const a=window.api;if(!a||!ac||ac.state!=='running')return;const h=Math.max(0,Math.min(1,Math.log(Math.max(a.cam.position.y,12)/12)/Math.log(45)));L.forEach(([,n,f],i)=>G[i]&&G[i].gain.setTargetAtTime(n+(f-n)*h,ac.currentTime,.5))},300);
+window.snd={state:()=>({ac:ac&&ac.state,want,gains:G.map(g=>+g.gain.value.toFixed(2)),master:master&&+master.gain.value.toFixed(2)}),get ac(){return ac},get master(){return master}};
+show();play()})();
 </script></body></html>
