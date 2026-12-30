@@ -49,12 +49,12 @@ canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 #dlB .nx{display:flex;align-items:center;justify-content:space-between;margin:18px 20px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--s6)}#dlB .nx button{padding:12px 0;color:var(--ink)}#dlB .nx button:active{background:none;color:var(--orp)}
 .dt{position:fixed;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:600;font-size:12px;padding:6px 11px;white-space:nowrap;cursor:pointer;display:none}.dt.m{background:var(--ink);color:#fff}
 body.dlon #hint{display:none!important}
-@media(max-width:700px){:root{--top:calc(env(safe-area-inset-top) + 52px)}#logo{left:14px;top:calc(env(safe-area-inset-top) + 14px);width:132px}#credit{font-size:6.5px;white-space:nowrap;right:auto;left:6px;letter-spacing:-.1px}#hint{right:auto;left:12px;top:var(--top);font-size:11px}#bar button{padding:12px 12px;font-size:12.5px}#zoom{right:10px}
+@media(max-width:700px){:root{--top:calc(env(safe-area-inset-top) + 52px)}#logo{left:14px;top:calc(env(safe-area-inset-top) + 14px);width:132px}#credit{font-size:6.5px;white-space:nowrap;right:auto;left:6px;letter-spacing:-.1px}#hint{right:auto;left:12px;top:var(--top);font-size:min(11px,2.8vw);max-width:calc(100% - 24px);box-sizing:border-box}#bar button{padding:12px 12px;font-size:12.5px}#zoom{right:10px}
 #dl{left:0;right:0;width:auto;top:auto;height:44%;max-height:none;box-sizing:border-box;bottom:0;padding-bottom:env(safe-area-inset-bottom)}#dl header{padding-top:12px;padding-bottom:10px}#dl header b{font-size:18px}body.dlon #zoom{top:calc((100% )*.29)}#dlB .big{font-size:38px;margin-top:16px}#dlB .bt,#dlB dl{margin-top:14px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <div id="tags"></div><div id="fade"></div>
-<div id="logo"><img src="logo-dark.png?v=1798630655" alt="Al Marwan Construct"><img src="logo.png?v=1798630655" alt=""></div><div id="hint" class="p"></div>
+<div id="logo"><img src="logo-dark.png?v=1798656940" alt="Al Marwan Construct"><img src="logo.png?v=1798656940" alt=""></div><div id="hint" class="p"></div>
 <div id="zoom" class="p"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zTurn" aria-label="Turn the view">↻</button><button id="zSnd" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="soff" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <div id="card" class="p"><button id="cX" aria-label="Close">×</button><b id="cName"></b><span id="cTo"></span><div class="r"><button id="cDrive">Drive this road</button><button id="cNear">Look closer</button></div></div>
 <div id="hud" class="p"><div id="lim"></div><div id="road"></div><div id="to"></div><div id="forks"></div></div>
@@ -117,7 +117,7 @@ function boxUV(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.posi
  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();return g}
 /* ---------- load */
 const tl=new THREE.TextureLoader(),load=(u)=>tl.loadAsync(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=phone?4:12;return t}),q=phone?'s':'';
-THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798630655');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798630655').then(r=>r.json());
+THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798656940');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798656940').then(r=>r.json());
 const [N,city,gltf,carG,g0,g1,g2,gm,gc]=await Promise.all([js('net.json'),js('city.json'),gl.loadAsync('model.glb'),gl.loadAsync('cars.glb'),load('g0'+q+'.webp'),load('g1'+q+'.webp'),load('g2.webp'),load('gm.webp'),load('gc'+q+'.webp')]);
 const net=N.roads;
 /* ---------- the real map as ground: three pictures, sharp inside, coarser far away, never on top of each other */
@@ -285,7 +285,7 @@ let drive=null,tour=null,paused=false,speed=1,names=false,orbitT=0;const camPos=
 const fade=fn=>{$('fade').style.opacity=1;setTimeout(()=>{fn();fresh=true;$('fade').style.opacity=0},480)};
 const jOf=r=>Math.floor((r.lanes-1)/2);
 function setRoad(k,s){const j=net[k].child?0:0;const v={k:drive.k,s:drive.s,j:drive.j,o:drive.o};goTo(v,k,s,j);Object.assign(drive,{k,s,j:v.j,o:v.o,choice:null,passed:new Set(),hold:0});hud()}
-function bars(){const d=!!drive,t=!!tour;$('bOver').hidden=$('bNames').hidden=d||t;$('bTour').hidden=d||t;$('bPause').hidden=!(d||t);$('bSpeed').hidden=!d;$('bStop').hidden=!(d||t);$('hud').style.display=d?'block':'none';$('zoom').style.display=t&&!d?'none':'';$('zTurn').hidden=d;$('hint').style.display=d||t||hintN>=60?'none':'';if(d||t)hideCard();$('bar').style.display=DL.on&&!d&&!t?'none':''}
+function bars(){const d=!!drive,t=!!tour;$('bOver').hidden=$('bNames').hidden=d||t;if($('bDel'))$('bDel').hidden=d||t;$('bTour').hidden=d||t;$('bPause').hidden=!(d||t);$('bSpeed').hidden=!d;$('bStop').hidden=!(d||t);$('hud').style.display=d?'block':'none';$('zoom').style.display=t&&!d?'none':'';$('zTurn').hidden=d;$('hint').style.display=d||t||hintN>=60?'none':'';if(d||t)hideCard();$('bar').style.display=DL.on&&!d&&!t?'none':''}
 function pause(v){paused=v;$('bPause').textContent=v?'▶ Resume':'❚❚ Pause';$('bPause').classList.toggle('on',v)}
 function start(k,s){drive={k,s,passed:new Set(),choice:null,j:jOf(net[k]),o:0,v:17,hold:0};fresh=true;fly=null;look.yaw=look.pitch=0;pause(false);cam.fov=62;cam.updateProjectionMatrix();bars();hud()}
 function endTour(){tour=null;pause(false);bars()}
@@ -334,7 +334,7 @@ function findRoad(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2
 function pickAt(x,y){if(DL.on)return DL.tap(x,y);const f=findRoad(x,y);if(f)showCard(...f);else hideCard();return f}
 function tapAt(x,y){const f=findRoad(x,y);if(f)start(f[0],f[1]);return f}
 function roadAt(P){let best=null,bd=1e9;for(const [k,r] of Object.entries(net))r.p.forEach((p,i)=>{if(Math.abs(p[2]-P.y)>1.5)return;const d=Math.hypot(p[0]-P.x,-p[1]-P.z)-p[3]/2;if(d<2.5&&d<bd){bd=d;best=[k,Math.max(r.a,Math.min(r.s[i],r.b-30))]}});return best}
-/* ---------- deliverables: what was built, item by item. Shapes and lengths from scope.json (scope.py, measured on the layout). For now only with ?deliverables in the address */
+/* ---------- deliverables: what was built, item by item. Shapes and lengths from scope.json (scope.py, measured on the layout). */
 const DL={on:false,sel:null,ready:null,along:null,items:[],box:[]};
 const DITEMS=[
  {id:'b1',g:'Bridges',c:0xc46bff,n:'Bridge 1',t:'Beirut Road to Khan Road',big:'90 m',v:'90 m',rows:[['Length','90 m'],['Joins','Bridge 2, towards Khan Road'],['Crosses','Beirut Road']],k:'LOOP'},
@@ -350,7 +350,7 @@ const DITEMS=[
  {id:'s1',g:'Structures and finishing',c:0xffef7a,n:'Direction signs',t:'Over and beside the roads',rows:[]},
  {id:'p1',g:'Structures and finishing',c:0x9ff0b0,n:'Sidewalks and paving',t:'Beside the new roads',rows:[]}];
 {const d=document.createElement('div');d.id='dl';d.className='p';d.innerHTML='<header><button id="dlBack" aria-label="Back to the list">‹</button><div><b id="dlT"></b><span id="dlS"></span></div><button id="dlX" aria-label="Close deliverables">×</button></header><div id="dlB"></div>';document.body.appendChild(d);
- const b=document.createElement('button');b.id='bDel';b.textContent='Deliverables';b.hidden=!/[?&]deliverables/.test(location.search);b.onclick=()=>DL.open();$('bNames').after(b)}
+ const b=document.createElement('button');b.id='bDel';b.textContent='Deliverables';b.onclick=()=>DL.open();$('bNames').after(b)}
 /* the glowing colour: light runs along in the direction of travel */
 const dMat=(c,x)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:!x,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{c:{value:new THREE.Color(c)},a:{value:0},t:DL.t??={value:0},x:{value:x?.16:1}},vertexShader:'attribute vec4 d;varying vec4 v;void main(){v=d;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float a,t,x;varying vec4 v;void main(){float q=fract((v.x+abs(v.y)*9.-t*36.)/60.),w=v.w*(smoothstep(.45,.93,q)*(1.-smoothstep(.93,.96,q)));float e=smoothstep(.86,.96,abs(v.y))*v.w;float k=v.z*.74+w*.5+e*.3;gl_FragColor=vec4(mix(c,vec3(1.),w*.7),clamp(k,0.,.96)*a*x);\n#include <colorspace_fragment>\n}'});
 function dGeo(P,D,I){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('d',new THREE.Float32BufferAttribute(D,4));g.setIndex(I);return g}
@@ -375,7 +375,7 @@ function dBuild(it,S){const P=[],D=[],I=[],d=S[it.id];
  const pts=[];const step=Math.max(3,3*Math.floor(P.length/3/220));for(let i=0;i<P.length;i+=step)pts.push(new V3(P[i],P[i+1],P[i+2]));it.pts=pts;
  if(!it.path){const c=pts.reduce((a,p)=>a.add(p),new V3).multiplyScalar(1/pts.length);it.mid=it.id==='g1'||it.id==='p1'||it.id==='c1'||it.id==='w1'?pts.reduce((a,p)=>p.distanceTo(c)<a.distanceTo(c)?p:a,pts[0]).clone():c}
  else{const l=it.path[it.path.length-1].s,f=it.pt?it.pt[0]+(it.pt[1]-it.pt[0])*{b1:.5,b2:.42,b3:.93}[it.id]:l*.5;it.mid=(it.path.find(o=>o.s>=f)||it.path[0]).p.clone()}}
-const DLload=()=>DL.ready??=fetch('scope.json?v=1798630655').then(r=>r.json()).then(S=>{DL.S=S;for(const it of DITEMS)dBuild(it,S);DL.items=DITEMS;dTags()}).catch(e=>{DL.ready=null;console.warn('scope',e)});
+const DLload=()=>DL.ready??=fetch('scope.json?v=1798656940').then(r=>r.json()).then(S=>{DL.S=S;for(const it of DITEMS)dBuild(it,S);DL.items=DITEMS;dTags()}).catch(e=>{DL.ready=null;console.warn('scope',e)});
 /* labels in the scene */
 const dTag=(txt,c,p,fn)=>{const e=document.createElement('div');e.className='dt';e.textContent=txt;if(txt==='Ramp')e.className='dt m';e.onclick=fn;$('tags').appendChild(e);return{e,p:p.clone()}};
 function dTags(){for(const it of DITEMS){it.tag=dTag(it.n,it.c,it.mid.clone().add(new V3(0,5,0)),()=>DL.pick(it));it.sub=[];
