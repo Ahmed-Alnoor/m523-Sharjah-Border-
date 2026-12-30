@@ -8,12 +8,11 @@
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(poppins-600.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(poppins-700.woff2) format("woff2")}
 /* Al Marwan Construct: ink, orange, white, Poppins, square corners */
-:root{--ink:#112528;--or:#EF6925;--orp:#C4501A;--page:#F3F3F3;--t1:#FDEEE3;--t2:#FCE0CC;--s6:#5B6A6E;--line:#C9D0D2;--top:calc(env(safe-area-inset-top) + 60px);--low:max(16px,env(safe-area-inset-bottom))}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font:400 14px Poppins,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+:root{--ink:#112528;--or:#EF6925;--orp:#C4501A;--page:#F3F3F3;--t1:#FDEEE3;--t2:#FCE0CC;--s6:#5B6A6E;--line:#C9D0D2;--top:calc(env(safe-area-inset-top) + 58px);--low:max(16px,env(safe-area-inset-bottom))}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9b9a4;font:400 14px Poppins,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 canvas{display:block;touch-action:none}
 .p{background:#fff;box-shadow:0 1px 3px rgba(17,37,40,.10),0 8px 24px rgba(17,37,40,.22)}
-#title{position:fixed;left:0;right:0;top:0;height:56px;padding:env(safe-area-inset-top) 20px 0;background:var(--ink);border-bottom:4px solid var(--or);display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5;color:#fff;box-shadow:none}
-#title img{height:26px;width:auto;display:block}#title div{text-align:right;line-height:1.3;min-width:0}#title b{display:block;font-size:15px;font-weight:600}#title span{font-size:11px;color:#C7D0D2}
+#logo{position:fixed;left:18px;top:calc(env(safe-area-inset-top) + 16px);width:174px;aspect-ratio:2518/526;pointer-events:none;z-index:3}#logo img{position:absolute;inset:0;width:100%;height:auto;transition:opacity .35s}#logo img+img,#logo.w img{opacity:0}#logo.w img+img{opacity:1}
 button{border:0;background:none;font:600 13px Poppins,system-ui,sans-serif;color:inherit;padding:12px 16px;border-radius:0;cursor:pointer}
 button.on,button:active{background:var(--ink);color:#fff}
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--low);display:flex;white-space:nowrap}
@@ -25,7 +24,7 @@ button.on,button:active{background:var(--ink);color:#fff}
 #forks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}#forks:empty{display:none}
 #forks button{background:var(--ink);color:#fff}#forks button.pick{background:var(--or);color:var(--ink)}
 .tag{position:fixed;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-weight:600;font-size:12px;padding:6px 11px;cursor:pointer;white-space:nowrap}
-#hint{position:fixed;right:16px;top:calc(var(--top) + 12px);padding:9px 13px;font-size:12px}
+#hint{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 16px);padding:9px 13px;font-size:12px}
 #zoom{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
 #zoom button{width:46px;height:46px;padding:0;font-size:22px;font-weight:400;line-height:46px}#zoom button+button{border-top:1px solid var(--line)}
 #card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--low) + 58px);width:min(400px,calc(100% - 24px));padding:16px;display:none;box-sizing:border-box}
@@ -34,15 +33,15 @@ button.on,button:active{background:var(--ink);color:#fff}
 button:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
 canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 #credit{position:fixed;right:8px;bottom:max(1px,env(safe-area-inset-bottom));font-size:9px;color:#fffc;text-shadow:0 0 3px #000}
-#fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
-#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:var(--ink);padding:20px;text-align:center}
+#fade{position:fixed;inset:0;background:#e3b999;opacity:0;pointer-events:none;transition:opacity .45s}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4a3529;background:#d9b9a4;padding:20px;text-align:center}
 /* deliverables */
 #dl{position:fixed;left:16px;top:calc(var(--top) + 12px);max-height:calc(100% - var(--top) - 12px - var(--low));width:336px;display:none;flex-direction:column;overflow:hidden;z-index:4}
 #dl header{display:flex;align-items:center;padding:16px 6px 14px 20px;border-bottom:1px solid var(--line)}#dl header div{flex:1;min-width:0}#dl header b{display:block;font-size:20px;font-weight:700;line-height:1.25}#dl header span{font-size:12.5px;color:var(--s6)}#dl header button{font-size:22px;font-weight:400;padding:8px 13px;line-height:1}#dlBack{margin-left:-14px}
 #dlB{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #dl h4{margin:0;padding:8px 20px;font-size:12px;font-weight:600;background:var(--t2)}
 .di{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:10px 20px;font-weight:400}.di+.di{border-top:1px solid #EDEDED}
-.di i{flex:none;width:12px;height:12px;box-shadow:0 0 0 1px var(--ink)}.di span{flex:1;min-width:0}.di b{display:block;font-size:14px;font-weight:600;line-height:1.35}.di small{display:block;font-size:12px;color:var(--s6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.di em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.di:active{background:var(--t1);color:inherit}
+.di i{flex:none;width:12px;height:12px;}.di span{flex:1;min-width:0}.di b{display:block;font-size:14px;font-weight:600;line-height:1.35}.di small{display:block;font-size:12px;color:var(--s6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.di em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap}.di:active{background:var(--t1);color:inherit}
 @media(hover:hover){.di:hover{background:var(--t1)}#dlB .bt button:not(.go):hover{background:var(--t1)}}
 #dlB .big{font-size:48px;font-weight:700;color:var(--or);line-height:1;margin:22px 20px 4px}#dlB .big+small{display:block;margin:0 20px;font-size:12px;color:var(--s6)}
 #dlB dl{margin:18px 20px 0;font-size:13px}#dlB dt{color:var(--s6);font-size:12px;border-top:1px solid var(--line);padding-top:9px}#dlB dd{margin:0;font-weight:600;padding-bottom:9px;line-height:1.4}
@@ -50,17 +49,17 @@ canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 #dlB .nx{display:flex;align-items:center;justify-content:space-between;margin:18px 20px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--s6)}#dlB .nx button{padding:12px 0;color:var(--ink)}#dlB .nx button:active{background:none;color:var(--orp)}
 .dt{position:fixed;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:600;font-size:12px;padding:6px 11px;white-space:nowrap;cursor:pointer;display:none}.dt.m{background:var(--ink);color:#fff}
 body.dlon #hint{display:none!important}
-@media(max-width:700px){:root{--top:calc(env(safe-area-inset-top) + 52px)}#title{height:48px;padding-left:14px;padding-right:14px}#title img{height:21px}#title b{font-size:12.5px}#title span{font-size:10px}#credit{font-size:7px;white-space:nowrap;right:auto;left:8px}#hint{right:auto;left:12px;font-size:11px}#bar button{padding:12px 12px;font-size:12.5px}#zoom{right:10px}
-#dl{left:0;right:0;width:auto;top:auto;height:44%;max-height:none;box-sizing:border-box;bottom:0;padding-bottom:env(safe-area-inset-bottom)}#dl header{padding-top:12px;padding-bottom:10px}#dl header b{font-size:18px}body.dlon #zoom{top:calc((100% + 48px)*.29)}#dlB .big{font-size:38px;margin-top:16px}#dlB .bt,#dlB dl{margin-top:14px}}
+@media(max-width:700px){:root{--top:calc(env(safe-area-inset-top) + 52px)}#logo{left:14px;top:calc(env(safe-area-inset-top) + 14px);width:132px}#credit{font-size:6.5px;white-space:nowrap;right:auto;left:6px;letter-spacing:-.1px}#hint{right:auto;left:12px;top:var(--top);font-size:11px}#bar button{padding:12px 12px;font-size:12.5px}#zoom{right:10px}
+#dl{left:0;right:0;width:auto;top:auto;height:44%;max-height:none;box-sizing:border-box;bottom:0;padding-bottom:env(safe-area-inset-bottom)}#dl header{padding-top:12px;padding-bottom:10px}#dl header b{font-size:18px}body.dlon #zoom{top:calc((100% )*.29)}#dlB .big{font-size:38px;margin-top:16px}#dlB .bt,#dlB dl{margin-top:14px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <div id="tags"></div><div id="fade"></div>
-<div id="title" class="p"><img src="logo.png?v=1798628762" width="720" height="150" alt="Al Marwan Construct"><div><b>Sharjah Three Bridges</b><span>Completed view · heights estimated</span></div></div><div id="hint" class="p"></div>
+<div id="logo"><img src="logo-dark.png?v=1798629606" alt="Al Marwan Construct"><img src="logo.png?v=1798629606" alt=""></div><div id="hint" class="p"></div>
 <div id="zoom" class="p"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zTurn" aria-label="Turn the view">↻</button><button id="zSnd" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="soff" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <div id="card" class="p"><button id="cX" aria-label="Close">×</button><b id="cName"></b><span id="cTo"></span><div class="r"><button id="cDrive">Drive this road</button><button id="cNear">Look closer</button></div></div>
 <div id="hud" class="p"><div id="lim"></div><div id="road"></div><div id="to"></div><div id="forks"></div></div>
 <div id="bar" class="p"><button id="bOver">Overview</button><button id="bTour">▶ Tour</button><button id="bNames">Names</button><button id="bPause" hidden>❚❚ Pause</button><button id="bSpeed" hidden>Speed 1×</button><button id="bStop" hidden>Exit here</button></div>
-<div id="credit">Map imagery: Esri, Maxar, Earthstar Geographics · Road names: © OpenStreetMap contributors</div><div id="msg">Loading the bridges…</div>
+<div id="credit">Heights estimated · Map imagery: Esri, Maxar, Earthstar Geographics · Road names: © OpenStreetMap contributors</div><div id="msg">Loading the bridges…</div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -118,7 +117,7 @@ function boxUV(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.posi
  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();return g}
 /* ---------- load */
 const tl=new THREE.TextureLoader(),load=(u)=>tl.loadAsync(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=phone?4:12;return t}),q=phone?'s':'';
-THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798628762');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798628762').then(r=>r.json());
+THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798629606');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798629606').then(r=>r.json());
 const [N,city,gltf,carG,g0,g1,g2,gm,gc]=await Promise.all([js('net.json'),js('city.json'),gl.loadAsync('model.glb'),gl.loadAsync('cars.glb'),load('g0'+q+'.webp'),load('g1'+q+'.webp'),load('g2.webp'),load('gm.webp'),load('gc'+q+'.webp')]);
 const net=N.roads;
 /* ---------- the real map as ground: three pictures, sharp inside, coarser far away, never on top of each other */
@@ -327,7 +326,7 @@ const TAGS=[['KW',[2320,1240],'Bridge to Al Khan'],['KE',[2440,1410],'Bridge to 
 function tags(){const v=new V3,used=[];for(const t of TAGS){v.copy(t.v).project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight,on=names&&!drive&&!tour&&v.z<1&&x>30&&x<innerWidth-30&&y>70&&y<innerHeight-70&&!used.some(([a,b])=>Math.abs(a-x)<150&&Math.abs(b-y)<30);if(on)used.push([x,y]);t.el.style.display=on?'':'none';if(on){t.el.style.left=x+'px';t.el.style.top=(y-10)+'px'}}}
 /* tap a road: a card asks first; only its button starts the drive */
 const ray=new THREE.Raycaster;let card=null;
-const pin=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xEF6925,transparent:true,opacity:.95,depthTest:false,fog:false}));pin.renderOrder=9;pin.visible=false;sc.add(pin);
+const pin=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00c08f,transparent:true,opacity:.95,depthTest:false,fog:false}));pin.renderOrder=9;pin.visible=false;sc.add(pin);
 function showCard(k,s,P){card={k,s,P};const n=nameAt(k,s);$('cName').textContent=n.name;$('cTo').textContent='Leads to: '+n.to;$('card').style.display='block';pin.position.copy(P).y+=.25;pin.visible=true}
 function hideCard(){card=null;$('card').style.display='none';pin.visible=false}
 $('cX').onclick=hideCard;$('cDrive').onclick=()=>{const c=card;hideCard();if(c)start(c.k,c.s)};$('cNear').onclick=()=>{if(card)nearer(card.P,Math.max(20,Math.min(55,view.p.distanceTo(card.P)*.4)))};
@@ -338,22 +337,22 @@ function roadAt(P){let best=null,bd=1e9;for(const [k,r] of Object.entries(net))r
 /* ---------- deliverables: what was built, item by item. Shapes and lengths from scope.json (scope.py, measured on the layout). For now only with ?deliverables in the address */
 const DL={on:false,sel:null,ready:null,along:null,items:[],box:[]};
 const DITEMS=[
- {id:'b1',g:'Bridges',c:0xF9A97C,n:'Bridge 1',t:'Beirut Road to Khan Road',big:'90 m',v:'90 m',rows:[['Length','90 m'],['Joins','Bridge 2, towards Khan Road'],['Crosses','Beirut Road']],k:'LOOP'},
- {id:'b2',g:'Bridges',c:0xEF6925,n:'Bridge 2',t:'Ring Road to Khan Road',big:'303 m',v:'303 m',rows:[['Length','303 m'],['Crosses','Beirut Road and the outer loop ramp']],k:'KW'},
- {id:'b3',g:'Bridges',c:0xFFFFFF,n:'Bridge 3',t:'Khan Road to Ring Road',big:'430 m',v:'430 m',rows:[['Length','430 m'],['Crosses','Beirut Road, the outer loop ramp and the Ring Road']],k:'KE'},
- {id:'r1',g:'Ramps and roads',c:0x8FA0A5,n:'Exit ramp',t:'Khan Road to Beirut Road',rows:[['Leaves from','the ramp of Bridge 3'],['Leads to','Beirut Road']],k:'SW'},
- {id:'r2',g:'Ramps and roads',c:0x8FA0A5,n:'Outer loop ramp',t:'Beirut Road to Ring Road',rows:[['Joins','the existing Ring Road ramp']],k:'REXIT'},
- {id:'u1',g:'Ramps and roads',c:0x8FA0A5,n:'Underpass',t:'Below the ramps of Bridges 2 and 3',rows:[['Passes under','the ramps of Bridge 2 and Bridge 3, and the exit ramp']]},
- {id:'g1',g:'Ramps and roads',c:0x8FA0A5,n:'Roads at ground level',t:'New and widened',rows:[['Includes','service roads, the slip road beside the Ring Road and the Ring Road exit to Beirut Road']]},
- {id:'pi',g:'Structures and finishing',c:0xEF6925,n:'Piers',t:'Below the three bridges',rows:[]},
- {id:'w1',g:'Structures and finishing',c:0xEF6925,n:'MSE walls',t:'Both sides of the new ramps',rows:[]},
- {id:'c1',g:'Structures and finishing',c:0xEF6925,n:'Concrete barriers',t:'Along bridges, ramps and roads',rows:[]},
- {id:'s1',g:'Structures and finishing',c:0xEF6925,n:'Direction signs',t:'Over and beside the roads',rows:[]},
- {id:'p1',g:'Structures and finishing',c:0xEF6925,n:'Sidewalks and paving',t:'Beside the new roads',rows:[]}];
+ {id:'b1',g:'Bridges',c:0xc46bff,n:'Bridge 1',t:'Beirut Road to Khan Road',big:'90 m',v:'90 m',rows:[['Length','90 m'],['Joins','Bridge 2, towards Khan Road'],['Crosses','Beirut Road']],k:'LOOP'},
+ {id:'b2',g:'Bridges',c:0x3d95ff,n:'Bridge 2',t:'Ring Road to Khan Road',big:'303 m',v:'303 m',rows:[['Length','303 m'],['Crosses','Beirut Road and the outer loop ramp']],k:'KW'},
+ {id:'b3',g:'Bridges',c:0xff5a4d,n:'Bridge 3',t:'Khan Road to Ring Road',big:'430 m',v:'430 m',rows:[['Length','430 m'],['Crosses','Beirut Road, the outer loop ramp and the Ring Road']],k:'KE'},
+ {id:'r1',g:'Ramps and roads',c:0x35dd6b,n:'Exit ramp',t:'Khan Road to Beirut Road',rows:[['Leaves from','the ramp of Bridge 3'],['Leads to','Beirut Road']],k:'SW'},
+ {id:'r2',g:'Ramps and roads',c:0xffd23f,n:'Outer loop ramp',t:'Beirut Road to Ring Road',rows:[['Joins','the existing Ring Road ramp']],k:'REXIT'},
+ {id:'u1',g:'Ramps and roads',c:0xff9a1f,n:'Underpass',t:'Below the ramps of Bridges 2 and 3',rows:[['Passes under','the ramps of Bridge 2 and Bridge 3, and the exit ramp']]},
+ {id:'g1',g:'Ramps and roads',c:0x58e1ff,n:'Roads at ground level',t:'New and widened',rows:[['Includes','service roads, the slip road beside the Ring Road and the Ring Road exit to Beirut Road']]},
+ {id:'pi',g:'Structures and finishing',c:0x21f0c8,n:'Piers',t:'Below the three bridges',rows:[]},
+ {id:'w1',g:'Structures and finishing',c:0xff86c8,n:'MSE walls',t:'Both sides of the new ramps',rows:[]},
+ {id:'c1',g:'Structures and finishing',c:0xb9ff4a,n:'Concrete barriers',t:'Along bridges, ramps and roads',rows:[]},
+ {id:'s1',g:'Structures and finishing',c:0xffef7a,n:'Direction signs',t:'Over and beside the roads',rows:[]},
+ {id:'p1',g:'Structures and finishing',c:0x9ff0b0,n:'Sidewalks and paving',t:'Beside the new roads',rows:[]}];
 {const d=document.createElement('div');d.id='dl';d.className='p';d.innerHTML='<header><button id="dlBack" aria-label="Back to the list">‹</button><div><b id="dlT"></b><span id="dlS"></span></div><button id="dlX" aria-label="Close deliverables">×</button></header><div id="dlB"></div>';document.body.appendChild(d);
  const b=document.createElement('button');b.id='bDel';b.textContent='Deliverables';b.hidden=!/[?&]deliverables/.test(location.search);b.onclick=()=>DL.open();$('bNames').after(b)}
 /* the glowing colour: light runs along in the direction of travel */
-const dMat=(c,x)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:!x,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{c:{value:new THREE.Color(c)},s:{value:0},h:{value:new THREE.Color(c===0xffffff?0xEF6925:0xffffff)},a:{value:0},t:DL.t??={value:0},x:{value:x?.16:1}},vertexShader:'attribute vec4 d;varying vec4 v;void main(){v=d;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c,h;uniform float a,t,x,s;varying vec4 v;void main(){float q=fract((v.x+abs(v.y)*9.-t*36.)/60.),w=v.w*step(.001,v.w)*(smoothstep(.45,.93,q)*(1.-smoothstep(.93,.96,q)));float e=smoothstep(.86,.96,abs(v.y))*step(.5,v.w);float k=v.z*.74+w*.5+e*.3;vec3 g=mix(c,vec3(.8632,.1413,.0185),s),l=mix(h,vec3(1.),s);gl_FragColor=vec4(mix(g,l,w*.85),clamp(k,0.,.96)*a*x);\n#include <colorspace_fragment>\n}'});
+const dMat=(c,x)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:!x,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{c:{value:new THREE.Color(c)},a:{value:0},t:DL.t??={value:0},x:{value:x?.16:1}},vertexShader:'attribute vec4 d;varying vec4 v;void main(){v=d;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float a,t,x;varying vec4 v;void main(){float q=fract((v.x+abs(v.y)*9.-t*36.)/60.),w=v.w*step(.001,v.w)*(smoothstep(.45,.93,q)*(1.-smoothstep(.93,.96,q)));float e=smoothstep(.86,.96,abs(v.y))*step(.5,v.w);float k=v.z*.74+w*.5+e*.3;gl_FragColor=vec4(mix(c,vec3(1.),w*.7),clamp(k,0.,.96)*a*x);\n#include <colorspace_fragment>\n}'});
 function dGeo(P,D,I){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('d',new THREE.Float32BufferAttribute(D,4));g.setIndex(I);return g}
 const dStrip=(P,D,I,A,B,fa,fb)=>{const o=P.length/3;A.forEach((p,i)=>{P.push(...p,...B[i]);D.push(...fa(i),...fb(i))});for(let i=0;i<A.length-1;i++){const q=o+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}};
 function dFlat(P,D,I,rings,h,a=1){for(const r of rings){const f=q=>q.map(p=>new THREE.Vector2(p[0],p[1])),s=new THREE.Shape(f(r[0]));s.holes=r.slice(1).map(q=>new THREE.Path(f(q)));const g=new THREE.ShapeGeometry(s),p=g.attributes.position,o=P.length/3;for(let i=0;i<p.count;i++){P.push(p.getX(i),h,-p.getY(i));D.push(0,0,a,0)}for(const i of g.index.array)I.push(o+i)}}
@@ -375,7 +374,7 @@ function dBuild(it,S){const P=[],D=[],I=[],d=S[it.id];
  const pts=[];const step=Math.max(3,3*Math.floor(P.length/3/220));for(let i=0;i<P.length;i+=step)pts.push(new V3(P[i],P[i+1],P[i+2]));it.pts=pts;
  if(!it.path){const c=pts.reduce((a,p)=>a.add(p),new V3).multiplyScalar(1/pts.length);it.mid=it.id==='g1'||it.id==='p1'||it.id==='c1'||it.id==='w1'?pts.reduce((a,p)=>p.distanceTo(c)<a.distanceTo(c)?p:a,pts[0]).clone():c}
  else{const l=it.path[it.path.length-1].s,f=it.pt?it.pt[0]+(it.pt[1]-it.pt[0])*{b1:.5,b2:.42,b3:.93}[it.id]:l*.5;it.mid=(it.path.find(o=>o.s>=f)||it.path[0]).p.clone()}}
-const DLload=()=>DL.ready??=fetch('scope.json?v=1798628762').then(r=>r.json()).then(S=>{DL.S=S;for(const it of DITEMS)dBuild(it,S);DL.items=DITEMS;dTags()}).catch(e=>{DL.ready=null;console.warn('scope',e)});
+const DLload=()=>DL.ready??=fetch('scope.json?v=1798629606').then(r=>r.json()).then(S=>{DL.S=S;for(const it of DITEMS)dBuild(it,S);DL.items=DITEMS;dTags()}).catch(e=>{DL.ready=null;console.warn('scope',e)});
 /* labels in the scene */
 const dTag=(txt,c,p,fn)=>{const e=document.createElement('div');e.className='dt';e.textContent=txt;if(txt==='Ramp')e.className='dt m';e.onclick=fn;$('tags').appendChild(e);return{e,p:p.clone()}};
 function dTags(){for(const it of DITEMS){it.tag=dTag(it.n,it.c,it.mid.clone().add(new V3(0,5,0)),()=>DL.pick(it));it.sub=[];
@@ -392,7 +391,7 @@ function dFit(pts,pitch=.72,yaw){const c=new THREE.PerspectiveCamera(46,cam.aspe
   d=Math.max(d,55);const p=T.clone().addScaledVector(f,-d),cost=d*(1+.10*Math.abs(Math.sin((y-.35)/2)));if(!best||cost<best.cost)best={cost,p,yaw:y,pitch:-pitch};if(yaw!=null)break}
  best.p.y=Math.min(best.p.y,HIGH);return best}
 function dPanel(){const it=DL.sel,B=$('dlB');$('dlBack').hidden=!it;B.scrollTop=0;
- if(!it){$('dlT').textContent='Deliverables';$('dlS').textContent='What was built in this project';let h='',g='';for(const o of DITEMS){if(o.g!==g){g=o.g;h+=`<h4>${g}</h4>`}h+=`<button class="di" data-i="${o.id}">${o.v?`<i style="background:#${new THREE.Color(o.c).getHexString()}"></i>`:''}<span><b>${o.n}</b><small>${o.t}</small></span>${o.v?`<em>${o.v}</em>`:''}</button>`}B.innerHTML=h;B.querySelectorAll('.di').forEach(b=>b.onclick=()=>DL.pick(DITEMS.find(o=>o.id===b.dataset.i)));return}
+ if(!it){$('dlT').textContent='Deliverables';$('dlS').textContent='What was built in this project';let h='',g='';for(const o of DITEMS){if(o.g!==g){g=o.g;h+=`<h4>${g}</h4>`}h+=`<button class="di" data-i="${o.id}"><i style="background:#${new THREE.Color(o.c).getHexString()}"></i><span><b>${o.n}</b><small>${o.t}</small></span>${o.v?`<em>${o.v}</em>`:''}</button>`}B.innerHTML=h;B.querySelectorAll('.di').forEach(b=>b.onclick=()=>DL.pick(DITEMS.find(o=>o.id===b.dataset.i)));return}
  $('dlT').textContent=it.n;$('dlS').textContent=it.t;
  B.innerHTML=(it.big?`<div class="big">${it.big}</div><small>Bridge length</small>`:'')+`<div class="bt">${it.k?'<button class="go" id="dlF">Fly along</button><button id="dlD">Drive it</button>':it.id==='u1'?'':'<button class="go" id="dlF">Look closer</button>'}</div><dl>${it.rows.filter(r=>r[0]!=='Length').map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>${it.note?`<p>${it.note}</p>`:''}<div class="nx"><button id="dlP">‹ Previous</button>${DITEMS.indexOf(it)+1} of ${DITEMS.length}<button id="dlN">Next ›</button></div>`;
  const go=d=>DL.pick(DITEMS[(DITEMS.indexOf(it)+d+DITEMS.length)%DITEMS.length]);$('dlP').onclick=()=>go(-1);$('dlN').onclick=()=>go(1);if($('dlF'))$('dlF').onclick=()=>it.k?DL.fly(it):DL.near(it);if(it.k)$('dlD').onclick=()=>{const s=clampN(DL.S[it.id].s[0]-40,net[it.k].a,net[it.k].b);DL.back=it;DL.close(true);start(it.k,s)}}
@@ -408,18 +407,21 @@ Object.assign(DL,{
  halt(){if(!DL.along)return;DL.along=null;fromCam();if(DL.sel){dPanel()}},
  cam(dt){const f=DL.along;if(!f)return false;f.s+=dt*Math.min(58,20+f.t*30);f.t+=dt;if(f.s>=f.b){const it=DL.sel;DL.along=null;fromCam();dPanel();if(it)flyTo(dFit(it.pts,.66),1.6);return false}
   const m=o=>{const n=[-24,-12,0,12,24],q=new V3;for(const i of n)q.add(at(f.k,clampN(f.s+o+i,1,net[f.k].len-2)).pos);return q.multiplyScalar(.2)},l=f.k==='LOOP',a=m(l?-26:-46),b=m(l?16:34),p=a.clone();p.y=a.y+(l?36:27);const want=poseOf(p,b.clone().setY(b.y+1));if(innerWidth>700)want.yaw+=.15;else want.pitch-=.2;const k=f.t<.02?0:1-Math.exp(-dt*(f.t<1.2?3.2:7));cam.position.lerp(want.p,k);cam.quaternion.slerp(quat(want.yaw,want.pitch),k);return true},
- frame(dt){const lit=DL.on;ren.toneMappingExposure+=((lit?.5:.98)-ren.toneMappingExposure)*(1-Math.exp(-dt*4));if(DL.t)DL.t.value+=dt;for(const it of DL.items){const w=!lit?0:DL.sel?(DL.sel===it?1:it.path&&DL.sel.id!=='g1'&&DL.sel.id!=='p1'?.0:0):it.path||it.id==='u1'?.95:it.id==='g1'?.42:0;it.a+=(w-it.a)*(1-Math.exp(-dt*6));if(w===0&&it.a<.01)it.a=0;for(const m of it.mesh){m.visible=it.a>0&&m.material.uniforms.x.value>0;m.material.uniforms.a.value=it.a;m.material.uniforms.s.value+=((DL.sel===it?1:0)-m.material.uniforms.s.value)*(1-Math.exp(-dt*6))}}dLabels()},
+ frame(dt){const lit=DL.on;ren.toneMappingExposure+=((lit?.5:.98)-ren.toneMappingExposure)*(1-Math.exp(-dt*4));if(DL.t)DL.t.value+=dt;for(const it of DL.items){const w=!lit?0:DL.sel?(DL.sel===it?1:it.path&&DL.sel.id!=='g1'&&DL.sel.id!=='p1'?.0:0):it.path||it.id==='u1'?.95:it.id==='g1'?.42:0;it.a+=(w-it.a)*(1-Math.exp(-dt*6));if(w===0&&it.a<.01)it.a=0;for(const m of it.mesh){m.visible=it.a>0&&m.material.uniforms.x.value>0;m.material.uniforms.a.value=it.a}}dLabels()},
  tap(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const h=ray.intersectObjects(DL.items.filter(i=>i.a>.3&&i.mesh).map(i=>i.mesh[0]),false)[0];if(h){if(h.object.userData.it!==DL.sel)DL.pick(h.object.userData.it)}return h&&h.object.userData.it.id}});
 $('dlX').onclick=()=>DL.close();$('dlBack').onclick=()=>DL.pick(null);
 el.addEventListener('pointerdown',()=>DL.halt(),true);el.addEventListener('wheel',()=>DL.halt(),{capture:true,passive:true});
 if(/[?&]deliverables=open/.test(location.search))setTimeout(()=>DL.open(),400);
+/* the logo floats alone: dark logo on a bright view, white logo on a dark one */
+let lgT=0;const lgB=new Uint8Array(4*64*16);
+function logoTone(now){if(now-lgT<700)return;lgT=now;const r=$('logo').getBoundingClientRect(),d=ren.getPixelRatio(),g=ren.getContext();let L=0;for(let i=0;i<3;i++){g.readPixels(Math.round((r.left+r.width*(i+.5)/3)*d)-32,Math.round((innerHeight-r.top-r.height/2)*d)-8,64,16,g.RGBA,g.UNSIGNED_BYTE,lgB);for(let k=0;k<4096;k+=16)L+=lgB[k]*.3+lgB[k+1]*.59+lgB[k+2]*.11}L/=768;const w=$('logo').classList.contains('w');$('logo').classList.toggle('w',DL.on&&!drive||(w?L<150:L<132))}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 sc.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&(pickable.includes(o)||[MAT.wall,MAT.pier,bmat.low,bmat.tall,bmat.r0,bmat.r1].includes(o.material)))solidO.push(o)});
 HOME(true);bars();ren.shadowMap.needsUpdate=true;let last=performance.now();
 function frame(now){const rdt=Math.min(.2,(now-last)/1000),dt=Math.min(.05,rdt);last=now;
  if(drive){if(!paused)step(dt);if(drive)driveCam(dt);if(tour&&drive&&!paused&&(legT+=dt)>LEGS[leg].len&&!drive.busy){drive.busy=true;const me=leg;fade(()=>{if(tour&&leg===me)nextLeg()})}if(tour&&drive&&LEGS[leg].then&&drive.k===LEGS[leg].pick)tour.pick=LEGS[leg].then}
  else if(tour&&LEGS[leg].air)airCam(paused?0:dt);else if(DL.on&&DL.cam(rdt)){}else{freeCam(rdt);if(pin.visible)pin.scale.setScalar(Math.max(1,cam.position.distanceTo(pin.position)/70))}
- flashP.material.opacity=.25+.75*Math.pow(.5+.5*Math.sin(now/480),2);traffic(paused?0:dt);tags();DL.frame(rdt);{const want=drive?.7:Math.max(.8,Math.min(14,cam.position.y*.09));if(Math.abs(want-cam.near)>cam.near*.08){cam.near=want;cam.updateProjectionMatrix()}}ren.render(sc,cam);if(!window.manual)requestAnimationFrame(frame)}
+ flashP.material.opacity=.25+.75*Math.pow(.5+.5*Math.sin(now/480),2);traffic(paused?0:dt);tags();DL.frame(rdt);{const want=drive?.7:Math.max(.8,Math.min(14,cam.position.y*.09));if(Math.abs(want-cam.near)>cam.near*.08){cam.near=want;cam.updateProjectionMatrix()}}ren.render(sc,cam);logoTone(now);if(!window.manual)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);$('msg').remove();
 window.api={DL,DITEMS,cam,eye:view,ptr,placeAt,pause,isPaused:()=>paused,card:()=>card&&card.k,net,start,stop,VEH,THREE,sc,sun,ren,tapAt,at,info:()=>({calls:ren.info.render.calls,tri:ren.info.render.triangles,veh:VEH.length}),view(px,py,h,tx,ty,th){drive=null;tour=null;pause(false);cam.fov=46;cam.updateProjectionMatrix();setPose(poseOf(PV(px,py,h),PV(tx,ty,th)),true);bars()},jump(k,px,py,c){const r=net[k],x=mx(px),y=-mz(py);let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(k,s);if(c)drive.choice=c;return s},run(sec){for(let i=0;i<sec*20;i++){step(.05);if(drive)driveCam(.05);traffic(.05)}return drive&&{k:drive.k,s:drive.s|0}},state:()=>drive&&{k:drive.k,s:drive.s|0}};
 }catch(e){$('msg')?($('msg').textContent='Could not load the 3D view: '+e.message):0;console.error(e)}
