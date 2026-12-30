@@ -23,6 +23,7 @@ button.on,button:active{background:#173848;color:#fff}
 #zoom button{width:44px;height:44px;padding:0;font-size:22px;line-height:44px}#zoom button+button{border-top:1px solid #0001}
 #card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);width:min(400px,calc(100% - 24px));padding:11px 14px 12px;display:none;box-sizing:border-box}
 #card b{display:block;font-size:15px;margin-right:34px}#card span{display:block;font-size:12px;color:#00765a;margin:3px 0 9px}#card .r{display:flex;gap:7px}#card .r button{flex:1;background:#e6ecef;padding:11px 8px}#card .r #cDrive{background:#00896a;color:#fff}#cX{position:absolute;right:4px;top:2px;font-size:19px;padding:8px 12px}
+#enter{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;width:100%;border-radius:0;padding:24px;background:linear-gradient(#17384859,#173848a6);color:#fff;text-align:center;opacity:1;transition:opacity .5s}body.ent .p{visibility:hidden}#enter[hidden]{display:none}#enter.go{opacity:0;pointer-events:none}#enter:active{background:linear-gradient(#17384859,#173848a6)}#enter b{font-size:clamp(26px,5vw,42px);text-shadow:0 2px 14px #0007}#enter span{display:flex;align-items:center;gap:10px;background:#00896a;border-radius:30px;padding:15px 30px;font-size:17px;box-shadow:0 6px 22px #0005}#enter:focus-visible{outline:0}#enter:focus-visible span{outline:3px solid #fff;outline-offset:3px}
 #zSnd svg{display:block;margin:auto}#zSnd .soff,#zSnd.on .son{display:inline}#zSnd .son,#zSnd.on .soff{display:none}#zSnd.on{background:none;color:inherit}
 button:focus-visible{outline:2px solid #00896a}
 canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
@@ -38,7 +39,7 @@ canvas.grab{cursor:grab}canvas.grabbing{cursor:grabbing}
 <div id="card" class="p"><button id="cX" aria-label="Close">×</button><b id="cName"></b><span id="cTo"></span><div class="r"><button id="cDrive">Drive this road</button><button id="cNear">Look closer</button></div></div>
 <div id="hud" class="p"><div id="lim"></div><div id="road"></div><div id="to"></div><div id="forks"></div></div>
 <div id="bar" class="p"><button id="bOver">Overview</button><button id="bTour">▶ Tour</button><button id="bNames">Names</button><button id="bPause" hidden>❚❚ Pause</button><button id="bSpeed" hidden>Speed 1×</button><button id="bStop" hidden>Exit here</button></div>
-<div id="credit">Map imagery: Esri, Maxar, Earthstar Geographics · Road names: © OpenStreetMap contributors</div><div id="msg">Loading the bridges…</div>
+<div id="credit">Map imagery: Esri, Maxar, Earthstar Geographics · Road names: © OpenStreetMap contributors</div><button id="enter" hidden><b>Sharjah Three Bridges</b><span>▶ Start with sound</span></button><div id="msg">Loading the bridges…</div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -96,7 +97,7 @@ function boxUV(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.posi
  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();return g}
 /* ---------- load */
 const tl=new THREE.TextureLoader(),load=(u)=>tl.loadAsync(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=phone?4:12;return t}),q=phone?'s':'';
-THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798613494');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798613494').then(r=>r.json());
+THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798613988');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798613988').then(r=>r.json());
 const [N,city,gltf,carG,g0,g1,g2,gm,gc]=await Promise.all([js('net.json'),js('city.json'),gl.loadAsync('model.glb'),gl.loadAsync('cars.glb'),load('g0'+q+'.webp'),load('g1'+q+'.webp'),load('g2.webp'),load('gm.webp'),load('gc'+q+'.webp')]);
 const net=N.roads;
 /* ---------- the real map as ground: three pictures, sharp inside, coarser far away, never on top of each other */
@@ -327,17 +328,19 @@ window.api={cam,eye:view,ptr,placeAt,pause,isPaused:()=>paused,card:()=>card&&ca
 /* city sound: three loops of 15, 28 and 55 seconds. Starts by itself where the browser allows it, otherwise with the first touch, click or key. Nearer to the road is louder. */
 (()=>{const AC=window.AudioContext||window.webkitAudioContext,b=document.getElementById('zSnd');if(!AC){b.hidden=true;return}
 const L=[['snd_road.mp3',.95,.22,0],['snd_city.mp3',.60,.42,-.25],['snd_far.mp3',.75,.75,.25]];let ac,master,want=true,loaded=null;const G=[];
-try{want=localStorage.getItem('snd')!=='0'}catch(e){}
 const show=()=>{const on=want&&ac&&ac.state==='running';b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.setAttribute('aria-label',on?'Turn the sound off':'Turn the sound on')};
 function load(){return loaded||(loaded=Promise.all(L.map(async([f,near,far,pan],i)=>{const a=await (await fetch(f)).arrayBuffer(),d=await new Promise((y,n)=>ac.decodeAudioData(a,y,n)),s=ac.createBufferSource(),g=ac.createGain();
  /* each file is its loop plus one second, so the seam lies inside it */
  const len=[15,28,55][i];s.buffer=d;s.loop=true;s.loopStart=.4;s.loopEnd=.4+len;g.gain.value=near;s.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(master)}else g.connect(master);s.start(0,.4+Math.random()*(len-1));G[i]=g})).catch(e=>{loaded=null;console.warn('sound',e)}))}
 function make(){if(ac)return;ac=new AC();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);ac.onstatechange=show;load()}
-function play(){if(!want||document.hidden)return;make();const go=()=>{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.8,ac.currentTime,.9);load();show()};if(ac.state==='running')go();else{const r=ac.resume();r&&r.then(go).catch(()=>{})}}
-b.onclick=()=>{const on=want&&ac&&ac.state==='running';want=!on;try{localStorage.setItem('snd',want?'1':'0')}catch(e){}if(want)play();else if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{if(!want)ac.suspend().then(show)},500);b.classList.remove('on')}};
+function play(){if(!want||document.hidden)return;make();const go=()=>{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.8,ac.currentTime,.35);load();show()};if(ac.state==='running')go();else{const r=ac.resume();r&&r.then(go).catch(()=>{})}}
+b.onclick=()=>{const on=want&&ac&&ac.state==='running';want=!on;if(want)play();else if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{if(!want)ac.suspend().then(show)},500);b.classList.remove('on')}};
 for(const e of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,v=>{if(v.target.closest&&v.target.closest('#zSnd'))return;if(want&&!(ac&&ac.state==='running'))play()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else play()});
 setInterval(()=>{const a=window.api;if(!a||!ac||ac.state!=='running')return;const h=Math.max(0,Math.min(1,Math.log(Math.max(a.cam.position.y,12)/12)/Math.log(45)));L.forEach(([,n,f],i)=>G[i]&&G[i].gain.setTargetAtTime(n+(f-n)*h,ac.currentTime,.5))},300);
 window.snd={state:()=>({ac:ac&&ac.state,want,gains:G.map(g=>+g.gain.value.toFixed(2)),master:master&&+master.gain.value.toFixed(2)}),get ac(){return ac},get master(){return master}};
+/* where the browser keeps the sound back until a touch: one opening screen, its touch starts everything */
+const E=document.getElementById('enter');let t0=setInterval(()=>{if(!window.api)return;clearInterval(t0);if('manual' in window)return;setTimeout(()=>{if(want&&!(ac&&ac.state==='running')){E.hidden=false;document.body.classList.add('ent');E.focus({preventScroll:true})}},350)},100);
+E.onclick=()=>{play();E.classList.add('go');document.body.classList.remove('ent');setTimeout(()=>E.hidden=true,550)};
 show();play()})();
 </script></body></html>
