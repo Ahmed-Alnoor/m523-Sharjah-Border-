@@ -96,7 +96,7 @@ function boxUV(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.posi
  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();return g}
 /* ---------- load */
 const tl=new THREE.TextureLoader(),load=(u)=>tl.loadAsync(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=phone?4:12;return t}),q=phone?'s':'';
-THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798614165');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798614165').then(r=>r.json());
+THREE.DefaultLoadingManager.setURLModifier(u=>/^(blob|data):/.test(u)?u:u+'?v=1798615235');const gl=new GLTFLoader(),js=u=>fetch(u+'?v=1798615235').then(r=>r.json());
 const [N,city,gltf,carG,g0,g1,g2,gm,gc]=await Promise.all([js('net.json'),js('city.json'),gl.loadAsync('model.glb'),gl.loadAsync('cars.glb'),load('g0'+q+'.webp'),load('g1'+q+'.webp'),load('g2.webp'),load('gm.webp'),load('gc'+q+'.webp')]);
 const net=N.roads;
 /* ---------- the real map as ground: three pictures, sharp inside, coarser far away, never on top of each other */
@@ -324,19 +324,20 @@ requestAnimationFrame(frame);$('msg').remove();
 window.api={cam,eye:view,ptr,placeAt,pause,isPaused:()=>paused,card:()=>card&&card.k,net,start,stop,VEH,THREE,sc,sun,ren,tapAt,at,info:()=>({calls:ren.info.render.calls,tri:ren.info.render.triangles,veh:VEH.length}),view(px,py,h,tx,ty,th){drive=null;tour=null;pause(false);cam.fov=46;cam.updateProjectionMatrix();setPose(poseOf(PV(px,py,h),PV(tx,ty,th)),true);bars()},jump(k,px,py,c){const r=net[k],x=mx(px),y=-mz(py);let b=1e9,s=0;r.p.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;s=r.s[i]}});start(k,s);if(c)drive.choice=c;return s},run(sec){for(let i=0;i<sec*20;i++){step(.05);if(drive)driveCam(.05);traffic(.05)}return drive&&{k:drive.k,s:drive.s|0}},state:()=>drive&&{k:drive.k,s:drive.s|0}};
 }catch(e){$('msg')?($('msg').textContent='Could not load the 3D view: '+e.message):0;console.error(e)}
 </script><script>
-/* city sound: three loops of 15, 28 and 55 seconds. Starts by itself where the browser allows it, otherwise with the first touch, click or key. Nearer to the road is louder. */
+/* city sound: two recordings one after the other, one loop of 55 seconds, for ever. Starts by itself where the browser allows it, otherwise with the first touch, click or key. */
 (()=>{const AC=window.AudioContext||window.webkitAudioContext,b=document.getElementById('zSnd');if(!AC){b.hidden=true;return}
-const L=[['snd_road.mp3',.95,.22,0],['snd_city.mp3',.60,.42,-.25],['snd_far.mp3',.75,.75,.25]];let ac,master,want=true,loaded=null;const G=[];
-const show=()=>{const on=want&&ac&&ac.state==='running';b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.setAttribute('aria-label',on?'Turn the sound off':'Turn the sound on')};
-function load(){return loaded||(loaded=Promise.all(L.map(async([f,near,far,pan],i)=>{const a=await (await fetch(f)).arrayBuffer(),d=await new Promise((y,n)=>ac.decodeAudioData(a,y,n)),s=ac.createBufferSource(),g=ac.createGain();
- /* each file is its loop plus one second, so the seam lies inside it */
- const len=[15,28,55][i];s.buffer=d;s.loop=true;s.loopStart=.4;s.loopEnd=.4+len;g.gain.value=near;s.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(master)}else g.connect(master);s.start(0,.4+Math.random()*(len-1));G[i]=g})).catch(e=>{loaded=null;console.warn('sound',e)}))}
-function make(){if(ac)return;ac=new AC();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);ac.onstatechange=show;load()}
-function play(){if(!want||document.hidden)return;make();const go=()=>{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.8,ac.currentTime,.35);load();show()};if(ac.state==='running')go();else{const r=ac.resume();r&&r.then(go).catch(()=>{})}}
-b.onclick=()=>{const on=want&&ac&&ac.state==='running';want=!on;if(want)play();else if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{if(!want)ac.suspend().then(show)},500);b.classList.remove('on')}};
-for(const e of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,v=>{if(v.target.closest&&v.target.closest('#zSnd'))return;if(want&&!(ac&&ac.state==='running'))play()},{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else play()});
-setInterval(()=>{const a=window.api;if(!a||!ac||ac.state!=='running')return;const h=Math.max(0,Math.min(1,Math.log(Math.max(a.cam.position.y,12)/12)/Math.log(45)));L.forEach(([,n,f],i)=>G[i]&&G[i].gain.setTargetAtTime(n+(f-n)*h,ac.currentTime,.5))},300);
-window.snd={state:()=>({ac:ac&&ac.state,want,gains:G.map(g=>+g.gain.value.toFixed(2)),master:master&&+master.gain.value.toFixed(2)}),get ac(){return ac},get master(){return master}};
+const LEN=55;let ac,master,src,buf,want=true,busy=null;
+const show=()=>{const on=want&&ac&&ac.state==='running'&&!!src;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on);b.setAttribute('aria-label',on?'Turn the sound off':'Turn the sound on')};
+/* the file is the loop plus one second, so the seam lies inside it */
+function begin(){if(src||!window.api)return;/* first the map, then the sound */src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=.4;src.loopEnd=.4+LEN;src.connect(master);src.onended=()=>{src=null;if(ac&&ac.state!=='closed')begin()};src.start(0,.4);show()}
+function load(){if(buf){begin();return}if(busy)return;busy=fetch('snd_city.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>ac.decodeAudioData(a,y,n))).then(d=>{buf=d;busy=null;begin()}).catch(()=>{busy=null})}
+function make(){if(ac&&ac.state!=='closed')return;ac=new AC();src=null;master=ac.createGain();master.gain.value=0;master.connect(ac.destination);ac.onstatechange=show}
+function play(){if(!want)return;make();load();if(ac.state!=='running'){const r=ac.resume();r&&r.then(show).catch(()=>{})}}
+b.onclick=()=>{want=!(want&&ac&&ac.state==='running');if(want)play();else{b.classList.remove('on');b.setAttribute('aria-pressed','false')}};
+for(const e of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,v=>{if(v.target.closest&&v.target.closest('#zSnd'))return;if(want&&!(ac&&ac.state==='running'&&src))play()},{capture:true,passive:true});
+for(const e of ['focus','pageshow','online'])addEventListener(e,()=>{if(want&&ac)play()});document.addEventListener('visibilitychange',()=>{if(want&&ac&&!document.hidden)play()});
+/* four times a second: louder near the road, and if anything stopped the sound (a call, another tab, a lost connection) it starts again */
+setInterval(()=>{if(!ac)return;const t=ac.currentTime;if(ac.state==='running'){const a=window.api,h=a?Math.max(0,Math.min(1,Math.log(Math.max(a.cam.position.y,12)/12)/Math.log(45))):1;master.gain.setTargetAtTime(want&&src?1-.4*h:0,t,want?.45:.1)}if(want&&(!src||(ac.state!=='running'&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))))play()},250);
+window.snd={state:()=>({ac:ac&&ac.state,want,looping:!!src,gain:master&&+master.gain.value.toFixed(2)}),get ac(){return ac},get master(){return master},get src(){return src}};
 show();play()})();
 </script></body></html>
